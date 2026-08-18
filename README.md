@@ -128,6 +128,8 @@ profiles:
     api_key: sk-xxx
     model: gpt-5.5
     model_reasoning_effort: xhigh
+    model_context_window: 1000000
+    model_auto_compact_token_limit: 900000
     env:
       CODEX_CONFIG_DIR: ~/.codex-envs/relay
 ```
@@ -143,12 +145,14 @@ profiles:
 | `auth_token` | Auth Token（仅 Claude，替代 api_key） |
 | `model` | 模型覆盖 |
 | `model_reasoning_effort` | Codex 推理强度覆盖（仅 Codex） |
+| `model_context_window` | Codex 模型上下文窗口 token 数（仅 Codex） |
+| `model_auto_compact_token_limit` | Codex 自动压缩上下文的 token 阈值（仅 Codex） |
 | `env` | 额外的环境变量 |
 
 ### 环境变量映射
 
 - `cli: claude` — 顶层字段映射到 `ANTHROPIC_*` 环境变量
-- `cli: codex` — `api_key` 映射到 `OPENAI_API_KEY`；`model`、`model_reasoning_effort` 通过 `codex -c ...` 覆盖 Codex 配置；设置了 `api_key` 或 `base_url` 时会临时注入一个名为 `cl` 的自定义 `model_provider`，使用 `base_url`（未设置时为 `https://api.openai.com/v1`）并从 `OPENAI_API_KEY` 读取 key，不修改也不依赖 `~/.codex/auth.json`
+- `cli: codex` — `api_key` 映射到 `OPENAI_API_KEY`；`model`、`model_reasoning_effort`、`model_context_window`、`model_auto_compact_token_limit` 通过 `codex -c ...` 覆盖 Codex 配置；设置了 `api_key` 或 `base_url` 时会临时注入一个名为 `cl` 的自定义 `model_provider`，使用 `base_url`（未设置时为 `https://api.openai.com/v1`）并从 `OPENAI_API_KEY` 读取 key，不修改也不依赖 `~/.codex/auth.json`
 
 ### 优先级
 

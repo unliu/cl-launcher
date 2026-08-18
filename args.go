@@ -23,6 +23,12 @@ func codexConfigArgs(profile *Profile) []string {
 		}
 		args = append(args, "-c", key+"="+strconv.Quote(value))
 	}
+	addIntConfig := func(key string, value int) {
+		if value == 0 {
+			return
+		}
+		args = append(args, "-c", key+"="+strconv.Itoa(value))
+	}
 
 	if profile.APIKey != "" || profile.BaseURL != "" {
 		baseURL := profile.BaseURL
@@ -39,6 +45,8 @@ func codexConfigArgs(profile *Profile) []string {
 	}
 	addConfig("model", profile.Model)
 	addConfig("model_reasoning_effort", profile.ModelReasoningEffort)
+	addIntConfig("model_context_window", profile.ModelContextWindow)
+	addIntConfig("model_auto_compact_token_limit", profile.ModelAutoCompactTokenLimit)
 
 	return args
 }

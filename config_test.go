@@ -147,6 +147,8 @@ func TestLoadConfig_ValidCLIs(t *testing.T) {
     cli: codex
     api_key: sk-test
     model_reasoning_effort: xhigh
+    model_context_window: 1000000
+    model_auto_compact_token_limit: 900000
   empty:
     name: Default CLI
     api_key: sk-test
@@ -165,6 +167,12 @@ func TestLoadConfig_ValidCLIs(t *testing.T) {
 	}
 	if cfg.Profiles["cx"].ModelReasoningEffort != "xhigh" {
 		t.Error("expected model_reasoning_effort=xhigh")
+	}
+	if cfg.Profiles["cx"].ModelContextWindow != 1000000 {
+		t.Error("expected model_context_window=1000000")
+	}
+	if cfg.Profiles["cx"].ModelAutoCompactTokenLimit != 900000 {
+		t.Error("expected model_auto_compact_token_limit=900000")
 	}
 	if cfg.Profiles["empty"].CLI != "" {
 		t.Error("expected empty cli for default")

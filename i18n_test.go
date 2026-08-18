@@ -59,6 +59,9 @@ func TestDefaultConfigTemplateLocalizes(t *testing.T) {
 	if !strings.Contains(en, "claude:") || !strings.Contains(en, "codex:") {
 		t.Fatalf("expected template to include claude and codex examples, got:\n%s", en)
 	}
+	if !strings.Contains(en, "model_context_window: 1000000") || !strings.Contains(en, "model_auto_compact_token_limit: 900000") {
+		t.Fatalf("expected template to include Codex context window examples, got:\n%s", en)
+	}
 
 	t.Setenv("CL_LANG", "zh")
 	zh := defaultConfigTemplate()
@@ -67,5 +70,8 @@ func TestDefaultConfigTemplateLocalizes(t *testing.T) {
 	}
 	if !strings.Contains(zh, "claude:") || !strings.Contains(zh, "codex:") {
 		t.Fatalf("expected template to include claude and codex examples, got:\n%s", zh)
+	}
+	if !strings.Contains(zh, "model_context_window: 1000000") || !strings.Contains(zh, "model_auto_compact_token_limit: 900000") {
+		t.Fatalf("expected template to include Codex context window examples, got:\n%s", zh)
 	}
 }

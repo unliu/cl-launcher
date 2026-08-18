@@ -24,14 +24,16 @@ var validCLIs = map[string]bool{
 }
 
 type Profile struct {
-	Name                 string            `yaml:"name"`
-	CLI                  string            `yaml:"cli"`
-	BaseURL              string            `yaml:"base_url"`
-	APIKey               string            `yaml:"api_key"`
-	AuthToken            string            `yaml:"auth_token"`
-	Model                string            `yaml:"model"`
-	ModelReasoningEffort string            `yaml:"model_reasoning_effort"`
-	Env                  map[string]string `yaml:"env"`
+	Name                       string            `yaml:"name"`
+	CLI                        string            `yaml:"cli"`
+	BaseURL                    string            `yaml:"base_url"`
+	APIKey                     string            `yaml:"api_key"`
+	AuthToken                  string            `yaml:"auth_token"`
+	Model                      string            `yaml:"model"`
+	ModelReasoningEffort       string            `yaml:"model_reasoning_effort"`
+	ModelContextWindow         int               `yaml:"model_context_window,omitempty"`
+	ModelAutoCompactTokenLimit int               `yaml:"model_auto_compact_token_limit,omitempty"`
+	Env                        map[string]string `yaml:"env"`
 }
 
 func (p *Profile) GetCLI() string {
@@ -119,6 +121,8 @@ profiles:
     api_key: sk-your-key-here
     model: ""
     model_reasoning_effort: ""
+    # model_context_window: 1000000
+    # model_auto_compact_token_limit: 900000
     env: {}
 `
 	}
@@ -149,6 +153,8 @@ profiles:
     api_key: sk-your-key-here
     model: ""
     model_reasoning_effort: ""
+    # model_context_window: 1000000
+    # model_auto_compact_token_limit: 900000
     env: {}
 `
 }

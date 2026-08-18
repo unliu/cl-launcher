@@ -128,6 +128,8 @@ profiles:
     api_key: sk-xxx
     model: gpt-5.5
     model_reasoning_effort: xhigh
+    model_context_window: 1000000
+    model_auto_compact_token_limit: 900000
     env:
       CODEX_CONFIG_DIR: ~/.codex-envs/relay
 ```
@@ -143,12 +145,14 @@ profiles:
 | `auth_token` | Auth token (Claude only, alternative to api_key) |
 | `model` | Model override |
 | `model_reasoning_effort` | Codex reasoning effort override (Codex only) |
+| `model_context_window` | Codex model context window in tokens (Codex only) |
+| `model_auto_compact_token_limit` | Codex automatic context compaction threshold in tokens (Codex only) |
 | `env` | Extra environment variables |
 
 ### Environment Variable Mapping
 
 - `cli: claude` — top-level fields map to `ANTHROPIC_*` env vars
-- `cli: codex` — `api_key` maps to `OPENAI_API_KEY`; `model` and `model_reasoning_effort` are passed as `codex -c ...` overrides. When `api_key` or `base_url` is set, `cl` injects a temporary custom `model_provider` named `cl`, uses `base_url` (or `https://api.openai.com/v1` when omitted), and reads the key from `OPENAI_API_KEY` without modifying or depending on `~/.codex/auth.json`.
+- `cli: codex` — `api_key` maps to `OPENAI_API_KEY`; `model`, `model_reasoning_effort`, `model_context_window`, and `model_auto_compact_token_limit` are passed as `codex -c ...` overrides. When `api_key` or `base_url` is set, `cl` injects a temporary custom `model_provider` named `cl`, uses `base_url` (or `https://api.openai.com/v1` when omitted), and reads the key from `OPENAI_API_KEY` without modifying or depending on `~/.codex/auth.json`.
 
 ### Priority
 

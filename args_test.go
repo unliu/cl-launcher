@@ -7,11 +7,13 @@ import (
 
 func TestBuildArgs_CodexConfigOverrides(t *testing.T) {
 	profile := &Profile{
-		CLI:                  "codex",
-		BaseURL:              "http://127.0.0.1:8317/v1",
-		APIKey:               "sk-test",
-		Model:                "gpt-5.5",
-		ModelReasoningEffort: "xhigh",
+		CLI:                        "codex",
+		BaseURL:                    "http://127.0.0.1:8317/v1",
+		APIKey:                     "sk-test",
+		Model:                      "gpt-5.5",
+		ModelReasoningEffort:       "xhigh",
+		ModelContextWindow:         1000000,
+		ModelAutoCompactTokenLimit: 900000,
 	}
 
 	got := BuildArgs(profile, []string{"--sandbox", "workspace-write"})
@@ -23,6 +25,8 @@ func TestBuildArgs_CodexConfigOverrides(t *testing.T) {
 		"-c", `model_providers.cl.env_key="OPENAI_API_KEY"`,
 		"-c", `model="gpt-5.5"`,
 		"-c", `model_reasoning_effort="xhigh"`,
+		"-c", `model_context_window=1000000`,
+		"-c", `model_auto_compact_token_limit=900000`,
 		"--sandbox", "workspace-write",
 	}
 
@@ -88,8 +92,10 @@ func TestBuildArgs_CodexSkipsEmptyConfig(t *testing.T) {
 
 func TestBuildArgs_ClaudePassThroughOnly(t *testing.T) {
 	profile := &Profile{
-		BaseURL: "https://api.example.com",
-		Model:   "claude-sonnet-4-20250514",
+		BaseURL:                    "https://api.example.com",
+		Model:                      "claude-sonnet-4-20250514",
+		ModelContextWindow:         1000000,
+		ModelAutoCompactTokenLimit: 900000,
 	}
 
 	got := BuildArgs(profile, []string{"-r"})
