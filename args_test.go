@@ -90,6 +90,25 @@ func TestBuildArgs_CodexSkipsEmptyConfig(t *testing.T) {
 	}
 }
 
+func TestBuildArgs_Agy(t *testing.T) {
+	p := &Profile{CLI: "agy"}
+	if args := BuildArgs(p, nil); len(args) != 0 {
+		t.Fatalf("plain agy should use its own defaults, got %v", args)
+	}
+	pass := []string{"login", "--status"}
+	if got := BuildArgs(p, pass); !reflect.DeepEqual(got, pass) {
+		t.Fatalf("unexpected subcommand arguments: %v", got)
+	}
+
+	p.Model = "gemini-4-neon-high"
+	p.ModelReasoningEffort = "high"
+	got := BuildArgs(p, []string{"-c", "--mode", "plan"})
+	want := []string{"--model", p.Model, "--effort", "high", "-c", "--mode", "plan"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %v, want %v", got, want)
+	}
+}
+
 func TestBuildArgs_ClaudePassThroughOnly(t *testing.T) {
 	profile := &Profile{
 		BaseURL:                    "https://api.example.com",

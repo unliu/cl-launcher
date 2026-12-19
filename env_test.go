@@ -7,6 +7,30 @@ import (
 	"testing"
 )
 
+func TestBuildEnv_AgyUsesExistingGoogleEnvironment(t *testing.T) {
+	t.Setenv("GOOGLE_CLOUD_PROJECT", "existing-project")
+	t.Setenv("NO_PROXY", "example.org")
+	t.Setenv("OPENAI_API_KEY", "conflict")
+	t.Setenv("ANTHROPIC_API_KEY", "conflict")
+	cfg := &Config{Defaults: Defaults{Env: map[string]string{"SHARED_VAR": "default"}}}
+	p := &Profile{
+		CLI: "agy", Model: "example", APIKey: "ignored", AuthToken: "ignored",
+		BaseURL: "http://localhost:1234", Env: map[string]string{"SHARED_VAR": "profile"},
+	}
+	env := envToMap(BuildEnv(cfg, p))
+	if env["GOOGLE_CLOUD_PROJECT"] != "existing-project" || env["SHARED_VAR"] != "profile" {
+		t.Error("expected inherited Google project and profile environment")
+	}
+	if env["NO_PROXY"] != "example.org" {
+		t.Error("agy should ignore base_url")
+	}
+	for _, key := range conflictVars {
+		if _, ok := env[key]; ok {
+			t.Errorf("unexpected %s in agy environment", key)
+		}
+	}
+}
+
 func TestBuildEnv_Priority(t *testing.T) {
 	os.Unsetenv("ANTHROPIC_API_KEY")
 	os.Unsetenv("ANTHROPIC_BASE_URL")

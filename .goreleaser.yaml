@@ -23,7 +23,7 @@ brews:
       name: homebrew-tap
       token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
     homepage: https://github.com/unliu/cl-launcher
-    description: CLI launcher for Claude Code / Codex with provider profiles
+    description: Profile launcher for Claude Code, Codex, and Antigravity CLI
     license: MIT
     install: |
       bin.install "cl"

@@ -43,32 +43,25 @@ func runInit(in io.Reader, out io.Writer) {
 	fmt.Fprintln(out, tr(msgInitHeader))
 
 	profileName := promptProfileName(scanner, out, cfg, "my")
-	cli := promptChoice(scanner, out, tr(msgInitPromptCLI), []string{"claude", "codex"}, "claude")
-
-	apiKey := promptRequired(scanner, out, tr(msgInitPromptAPIKey))
-
-	defaultBaseURL := claudeDefaultBaseURL
-	if cli == "codex" {
-		defaultBaseURL = codexDefaultBaseURL
+	cli := promptChoice(scanner, out, tr(msgInitPromptCLI), validCLIs, "claude")
+	profile := Profile{CLI: cli}
+	if cli != "agy" {
+		profile.APIKey = promptRequired(scanner, out, tr(msgInitPromptAPIKey))
+		defaultBaseURL := claudeDefaultBaseURL
+		if cli == "codex" {
+			defaultBaseURL = codexDefaultBaseURL
+		}
+		baseURL := promptWithDefault(scanner, out, tr(msgInitPromptBaseURL), defaultBaseURL)
+		if baseURL != defaultBaseURL {
+			profile.BaseURL = baseURL
+		}
 	}
-	baseURL := promptWithDefault(scanner, out, tr(msgInitPromptBaseURL), defaultBaseURL)
-	if baseURL == defaultBaseURL {
-		baseURL = ""
-	}
-
-	model := promptWithDefault(scanner, out, tr(msgInitPromptModel), "")
+	profile.Model = promptWithDefault(scanner, out, tr(msgInitPromptModel), "")
 
 	setDefault := isNew || len(cfg.Profiles) == 0
 	if !setDefault {
 		answer := promptChoice(scanner, out, tr(msgInitPromptSetDefault), []string{"y", "n"}, "y")
 		setDefault = answer == "y"
-	}
-
-	profile := Profile{
-		CLI:     cli,
-		APIKey:  apiKey,
-		BaseURL: baseURL,
-		Model:   model,
 	}
 
 	cfg.Profiles[profileName] = profile

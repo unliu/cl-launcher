@@ -1,30 +1,30 @@
 <div align="center">
 
-# cl — CLI launcher for Claude Code and Codex
+# cl — Claude Code / Codex / Antigravity CLI
 
 [中文](README.md) | English
 
-> Switch between API providers for Claude Code and Codex in one command
+> Launch your preferred CLI and profile with one command
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Go Version](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go)
 
 </div>
 
-CLI launcher for [Claude Code](https://docs.anthropic.com/en/docs/claude-code) and [Codex](https://github.com/openai/codex) with provider profiles.
+CLI launcher for [Claude Code](https://docs.anthropic.com/en/docs/claude-code), [Codex](https://github.com/openai/codex), and [Antigravity CLI](https://antigravity.google/docs/getting-started/?tab=cli) with profiles for selecting tools and models.
 
 Pairs well with [CC Switch](https://github.com/farion1231/cc-switch): CC Switch manages Skills and MCP, `cl` manages Provider auth — independent, non-conflicting, best together.
 
 ## Features
 
 - Switch between multiple provider profiles, launch with one command
-- Support both Claude Code and Codex CLI tools
+- Reuse the existing Google sign-in and project environment for Antigravity CLI
 - Inject config via environment variables and Codex CLI config overrides, no modification to `~/.claude/settings.json`
 - Complements CC Switch: Skills/MCP management and Provider auth are independent
 
 ## Install
 
-**Prerequisites**: [Claude Code](https://docs.anthropic.com/en/docs/claude-code) or [Codex](https://github.com/openai/codex) must be installed.
+Install the CLI you want to launch and make sure `claude`, `codex`, or `agy` is on your PATH.
 
 ```bash
 brew install unliu/tap/cl
@@ -53,6 +53,16 @@ cl myrelay
 
 # Pass flags through to the underlying CLI
 cl myrelay -r
+```
+
+### Antigravity CLI
+
+Sign in with `agy login` if needed. Run `cl init`, name the profile `ag`, select `agy`, and leave the model blank to keep your current settings. You can also add the `ag` example below to your existing `profiles` section.
+
+```bash
+cl ag                 # Launch Antigravity CLI
+cl ag -c              # Continue the most recent conversation
+cl ag login --status  # Check sign-in status
 ```
 
 ## Local Test Build
@@ -88,6 +98,9 @@ defaults:
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
 
 profiles:
+  ag:
+    cli: agy
+
   cc:
     name: Anthropic Direct
     api_key: sk-ant-xxx
@@ -139,18 +152,19 @@ profiles:
 | Field | Description |
 |---|---|
 | `name` | Display name (shown in `cl list`) |
-| `cli` | Target CLI: `claude` (default) or `codex` |
+| `cli` | Target CLI: `claude` (default), `codex`, or `agy` |
 | `base_url` | API base URL |
 | `api_key` | API key |
 | `auth_token` | Auth token (Claude only, alternative to api_key) |
 | `model` | Model override |
-| `model_reasoning_effort` | Codex reasoning effort override (Codex only) |
+| `model_reasoning_effort` | Reasoning effort for Codex and Antigravity CLI |
 | `model_context_window` | Codex model context window in tokens (Codex only) |
 | `model_auto_compact_token_limit` | Codex automatic context compaction threshold in tokens (Codex only) |
 | `env` | Extra environment variables |
 
 ### Environment Variable Mapping
 
+- `cli: agy` — Uses the existing `agy` authentication and project environment. Ignores top-level `api_key`, `auth_token`, and `base_url`. Optional `model` and `model_reasoning_effort` values are passed as `--model` and `--effort`.
 - `cli: claude` — top-level fields map to `ANTHROPIC_*` env vars
 - `cli: codex` — `api_key` maps to `OPENAI_API_KEY`; `model`, `model_reasoning_effort`, `model_context_window`, and `model_auto_compact_token_limit` are passed as `codex -c ...` overrides. When `api_key` or `base_url` is set, `cl` injects a temporary custom `model_provider` named `cl`, uses `base_url` (or `https://api.openai.com/v1` when omitted), and reads the key from `OPENAI_API_KEY` without modifying or depending on `~/.codex/auth.json`.
 
@@ -167,6 +181,7 @@ All conflicting `ANTHROPIC_*` and `OPENAI_*` env vars are cleared before injecti
 | `cl` | Launch with default profile |
 | `cl <profile>` | Launch with specified profile |
 | `cl <profile> [args]` | Launch with profile, pass args to CLI |
+| `cl init` | Create a profile interactively |
 | `cl list` | List all profiles |
 | `cl edit` | Edit profiles.yaml in `$EDITOR` |
 | `cl default [profile]` | Show or set default profile |

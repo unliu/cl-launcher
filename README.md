@@ -1,30 +1,30 @@
 <div align="center">
 
-# cl — CLI launcher for Claude Code and Codex
+# cl — Claude Code / Codex / Antigravity CLI
 
 中文 | [English](README_en.md)
 
-> 一条命令切换 Claude Code / Codex 的 API 供应商配置
+> 一条命令启动指定的 CLI 和配置
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Go Version](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go)
 
 </div>
 
-[Claude Code](https://docs.anthropic.com/en/docs/claude-code) 和 [Codex](https://github.com/openai/codex) 的 CLI 启动器，通过 Provider 配置文件管理认证信息。
+[Claude Code](https://docs.anthropic.com/en/docs/claude-code)、[Codex](https://github.com/openai/codex) 和 [Antigravity CLI](https://antigravity.google/docs/getting-started/?tab=cli) 的启动器，支持通过 profile 选择工具和模型。
 
 与 [CC Switch](https://github.com/farion1231/cc-switch) 各司其职：CC Switch 管理 Skills 和 MCP，`cl` 管理 Provider 认证，互不干扰，搭配使用。
 
 ## 功能特性
 
 - 多 Provider 配置文件切换，一条命令启动不同 API 供应商
-- 支持 Claude Code 和 Codex 两种 CLI 工具
+- Antigravity CLI 沿用现有 Google 登录状态和项目环境
 - 通过环境变量和 Codex CLI 配置覆盖注入配置，不修改 `~/.claude/settings.json`
 - 与 CC Switch 各司其职，管理 Skills/MCP 与 Provider 认证互不干扰
 
 ## 安装
 
-**前置条件**：已安装 [Claude Code](https://docs.anthropic.com/en/docs/claude-code) 或 [Codex](https://github.com/openai/codex)。
+请先安装要启动的工具，确保能在终端中运行 `claude`、`codex` 或 `agy`。
 
 ```bash
 brew install unliu/tap/cl
@@ -53,6 +53,16 @@ cl myrelay
 
 # 透传参数到底层 CLI
 cl myrelay -r
+```
+
+### Antigravity CLI
+
+先用 `agy login` 登录，已登录可跳过。运行 `cl init`，将 profile 命名为 `ag`，选择 `agy`，模型留空即可沿用原设置。也可以在现有 `profiles` 下添加下方的 `ag` 示例。
+
+```bash
+cl ag                 # 启动 Antigravity CLI
+cl ag -c              # 继续最近的会话
+cl ag login --status  # 检查登录状态
 ```
 
 ## 本地测试版本
@@ -88,6 +98,9 @@ defaults:
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
 
 profiles:
+  ag:
+    cli: agy
+
   cc:
     name: Anthropic Direct
     api_key: sk-ant-xxx
@@ -139,18 +152,19 @@ profiles:
 | 字段 | 说明 |
 |---|---|
 | `name` | 显示名称（在 `cl list` 中展示） |
-| `cli` | 目标 CLI：`claude`（默认）或 `codex` |
+| `cli` | 目标 CLI：`claude`（默认）、`codex` 或 `agy` |
 | `base_url` | API Base URL |
 | `api_key` | API Key |
 | `auth_token` | Auth Token（仅 Claude，替代 api_key） |
 | `model` | 模型覆盖 |
-| `model_reasoning_effort` | Codex 推理强度覆盖（仅 Codex） |
+| `model_reasoning_effort` | 推理强度（Codex 和 Antigravity CLI） |
 | `model_context_window` | Codex 模型上下文窗口 token 数（仅 Codex） |
 | `model_auto_compact_token_limit` | Codex 自动压缩上下文的 token 阈值（仅 Codex） |
 | `env` | 额外的环境变量 |
 
 ### 环境变量映射
 
+- `cli: agy` — 沿用 `agy` 的认证和项目环境，忽略顶层 `api_key`、`auth_token` 和 `base_url`。可选的 `model` 和 `model_reasoning_effort` 分别通过 `--model` 和 `--effort` 传递。
 - `cli: claude` — 顶层字段映射到 `ANTHROPIC_*` 环境变量
 - `cli: codex` — `api_key` 映射到 `OPENAI_API_KEY`；`model`、`model_reasoning_effort`、`model_context_window`、`model_auto_compact_token_limit` 通过 `codex -c ...` 覆盖 Codex 配置；设置了 `api_key` 或 `base_url` 时会临时注入一个名为 `cl` 的自定义 `model_provider`，使用 `base_url`（未设置时为 `https://api.openai.com/v1`）并从 `OPENAI_API_KEY` 读取 key，不修改也不依赖 `~/.codex/auth.json`
 
@@ -167,6 +181,7 @@ profiles:
 | `cl` | 使用默认 profile 启动 |
 | `cl <profile>` | 使用指定 profile 启动 |
 | `cl <profile> [args]` | 使用指定 profile 启动，透传参数 |
+| `cl init` | 交互式创建 profile |
 | `cl list` | 列出所有 profile |
 | `cl edit` | 用 `$EDITOR` 打开 profiles.yaml |
 | `cl default [profile]` | 查看或设置默认 profile |

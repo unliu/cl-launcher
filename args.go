@@ -6,13 +6,19 @@ const codexProfileProvider = "cl"
 const codexDefaultBaseURL = "https://api.openai.com/v1"
 
 func BuildArgs(profile *Profile, passthrough []string) []string {
-	if profile.GetCLI() != "codex" {
-		return append([]string{}, passthrough...)
+	args := []string{}
+	switch profile.GetCLI() {
+	case "codex":
+		args = codexConfigArgs(profile)
+	case "agy":
+		if profile.Model != "" {
+			args = append(args, "--model", profile.Model)
+		}
+		if profile.ModelReasoningEffort != "" {
+			args = append(args, "--effort", profile.ModelReasoningEffort)
+		}
 	}
-
-	args := codexConfigArgs(profile)
-	args = append(args, passthrough...)
-	return args
+	return append(args, passthrough...)
 }
 
 func codexConfigArgs(profile *Profile) []string {

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"gopkg.in/yaml.v3"
 )
@@ -18,10 +19,7 @@ type Defaults struct {
 	Env map[string]string `yaml:"env"`
 }
 
-var validCLIs = map[string]bool{
-	"claude": true,
-	"codex":  true,
-}
+var validCLIs = []string{"claude", "codex", "agy"}
 
 type Profile struct {
 	Name                       string            `yaml:"name"`
@@ -65,7 +63,7 @@ func LoadConfig() (*Config, error) {
 		cfg.Profiles = make(map[string]Profile)
 	}
 	for name, p := range cfg.Profiles {
-		if p.CLI != "" && !validCLIs[p.CLI] {
+		if !slices.Contains(validCLIs, p.GetCLI()) {
 			return nil, fmt.Errorf(tr(msgInvalidCLI), name, p.CLI)
 		}
 	}
@@ -96,8 +94,8 @@ func defaultConfigTemplate() string {
 	if appLanguage() == "zh" {
 		return `# cl 配置文件
 # 步骤：
-# 1. 把 default 改成下方某个 profile 名，例如 claude 或 codex。
-# 2. 填写 base_url、api_key 和需要的 model。
+# 1. 把 default 改成下方某个 profile 名，例如 claude、codex 或 ag。
+# 2. 按需填写 base_url、api_key 和 model。agy 沿用已有登录状态。
 # 3. 保存后运行 cl 或 cl <profile> 启动。
 default: ""
 
@@ -106,6 +104,9 @@ defaults:
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
 
 profiles:
+  ag:
+    cli: agy
+
   claude:
     name: Claude Code 中转配置
     cli: claude
@@ -128,8 +129,8 @@ profiles:
 	}
 	return `# cl configuration
 # Steps:
-# 1. Set default to one of the profile keys below, for example claude or codex.
-# 2. Fill in base_url, api_key, and model if your provider requires one.
+# 1. Set default to one of the profile keys below, for example claude, codex, or ag.
+# 2. Fill in base_url, api_key, and model as needed. agy uses your existing sign-in.
 # 3. Save the file, then run cl or cl <profile>.
 default: ""
 
@@ -138,6 +139,9 @@ defaults:
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
 
 profiles:
+  ag:
+    cli: agy
+
   claude:
     name: Claude Code via your provider
     cli: claude

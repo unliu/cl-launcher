@@ -46,7 +46,7 @@ func BuildEnv(cfg *Config, profile *Profile) []string {
 		topLevel = map[string]string{
 			"OPENAI_API_KEY": profile.APIKey,
 		}
-	default:
+	case "claude":
 		topLevel = map[string]string{
 			"ANTHROPIC_API_KEY":    profile.APIKey,
 			"ANTHROPIC_AUTH_TOKEN": profile.AuthToken,
@@ -60,7 +60,7 @@ func BuildEnv(cfg *Config, profile *Profile) []string {
 		}
 	}
 
-	if isLoopback(profile.BaseURL) {
+	if profile.GetCLI() != "agy" && isLoopback(profile.BaseURL) {
 		addNoProxy(env, profile.BaseURL)
 	}
 

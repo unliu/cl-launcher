@@ -67,7 +67,7 @@ var localizedMessages = map[string]map[messageID]string{
 		msgReservedProfileName:     "%q is a reserved word and cannot be used as a profile name",
 		msgSaveConfigFailed:        "failed to save config: %v",
 		msgDefaultSet:              "default profile set to: %s",
-		msgHelp: `cl - Claude Code / Codex multi-environment launcher
+		msgHelp: `cl - Claude Code / Codex / Antigravity CLI multi-environment launcher
 
 Usage:
   cl                    Launch with the default profile
@@ -81,10 +81,10 @@ Usage:
   cl version            Show version
 
 Config file: ~/.cl/profiles.yaml
-Supported CLIs: claude (default), codex
+Supported CLIs: claude (default), codex, agy
 `,
 		msgYAMLParseFailed:    "failed to parse profiles.yaml: %w",
-		msgInvalidCLI:         "profile %q: invalid cli %q, only claude and codex are supported",
+		msgInvalidCLI:         "profile %q: invalid cli %q, only claude, codex, and agy are supported",
 		msgProfileMissing:     "profile %q does not exist",
 		msgCLINotFound:        "%s not found, please install it and make sure it is in PATH",
 		msgExecutableNotFound: "%s not found in PATH",
@@ -92,7 +92,7 @@ Supported CLIs: claude (default), codex
 		msgConfigMissingInit:    "config file not found, run cl init for interactive setup or cl edit to create manually",
 		msgInitHeader:           "cl - Interactive setup",
 		msgInitPromptProfile:    "Profile name",
-		msgInitPromptCLI:        "CLI (claude/codex)",
+		msgInitPromptCLI:        "CLI (claude/codex/agy)",
 		msgInitPromptAPIKey:     "API Key",
 		msgInitPromptBaseURL:    "Base URL",
 		msgInitPromptModel:      "Model",
@@ -122,7 +122,7 @@ Supported CLIs: claude (default), codex
 		msgReservedProfileName:     "%q 是保留字，不可用作 profile 名",
 		msgSaveConfigFailed:        "保存配置失败: %v",
 		msgDefaultSet:              "默认 profile 已设置为: %s",
-		msgHelp: `cl - Claude Code / Codex 多环境启动器
+		msgHelp: `cl - Claude Code / Codex / Antigravity CLI 多环境启动器
 
 用法:
   cl                    使用默认 profile 启动
@@ -136,10 +136,10 @@ Supported CLIs: claude (default), codex
   cl version            显示版本
 
 配置文件: ~/.cl/profiles.yaml
-支持的 CLI: claude (默认), codex
+支持的 CLI: claude (默认), codex, agy
 `,
 		msgYAMLParseFailed:    "profiles.yaml 解析失败: %w",
-		msgInvalidCLI:         "profile %q: cli %q 不合法，仅支持 claude、codex",
+		msgInvalidCLI:         "profile %q: cli %q 不合法，仅支持 claude、codex、agy",
 		msgProfileMissing:     "profile %q 不存在",
 		msgCLINotFound:        "%s 未找到，请确认已安装并在 PATH 中",
 		msgExecutableNotFound: "%s 不在 PATH 中",
@@ -147,7 +147,7 @@ Supported CLIs: claude (default), codex
 		msgConfigMissingInit:    "配置文件不存在，运行 cl init 交互创建或 cl edit 手动创建",
 		msgInitHeader:           "cl - 交互式配置",
 		msgInitPromptProfile:    "Profile 名称",
-		msgInitPromptCLI:        "CLI 工具 (claude/codex)",
+		msgInitPromptCLI:        "CLI 工具 (claude/codex/agy)",
 		msgInitPromptAPIKey:     "API Key",
 		msgInitPromptBaseURL:    "Base URL",
 		msgInitPromptModel:      "Model",

@@ -59,6 +59,23 @@ func TestRunInit_NewConfig(t *testing.T) {
 	}
 }
 
+func TestRunInit_AgySkipsCredentials(t *testing.T) {
+	setupTestHome(t)
+	var out bytes.Buffer
+	runInit(strings.NewReader("ag\nagy\n\n"), &out)
+	if strings.Contains(out.String(), "API Key") || strings.Contains(out.String(), "Base URL") {
+		t.Fatalf("unexpected credential prompt: %s", out.String())
+	}
+	cfg, err := LoadConfig()
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := cfg.Profiles["ag"]
+	if cfg.Default != "ag" || p.GetCLI() != "agy" || p.APIKey != "" || p.BaseURL != "" || p.Model != "" {
+		t.Error("expected an agy profile using the existing sign-in and default model")
+	}
+}
+
 func TestRunInit_DefaultValues(t *testing.T) {
 	setupTestHome(t)
 
