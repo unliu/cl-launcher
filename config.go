@@ -22,16 +22,17 @@ type Defaults struct {
 var validCLIs = []string{"claude", "codex", "agy"}
 
 type Profile struct {
-	Name                       string            `yaml:"name"`
-	CLI                        string            `yaml:"cli"`
-	BaseURL                    string            `yaml:"base_url"`
-	APIKey                     string            `yaml:"api_key"`
-	AuthToken                  string            `yaml:"auth_token"`
-	Model                      string            `yaml:"model"`
-	ModelReasoningEffort       string            `yaml:"model_reasoning_effort"`
-	ModelContextWindow         int               `yaml:"model_context_window,omitempty"`
-	ModelAutoCompactTokenLimit int               `yaml:"model_auto_compact_token_limit,omitempty"`
-	Env                        map[string]string `yaml:"env"`
+	Name                        string            `yaml:"name"`
+	CLI                         string            `yaml:"cli"`
+	BaseURL                     string            `yaml:"base_url"`
+	APIKey                      string            `yaml:"api_key"`
+	AuthToken                   string            `yaml:"auth_token"`
+	Model                       string            `yaml:"model"`
+	ModelReasoningEffort        string            `yaml:"model_reasoning_effort"`
+	ModelContextWindow          int               `yaml:"model_context_window,omitempty"`
+	ModelAutoCompactTokenLimit  int               `yaml:"model_auto_compact_token_limit,omitempty"`
+	SupportsStandaloneWebSearch *bool             `yaml:"supports_standalone_web_search,omitempty"`
+	Env                         map[string]string `yaml:"env"`
 }
 
 func (p *Profile) GetCLI() string {

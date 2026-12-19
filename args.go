@@ -45,6 +45,10 @@ func codexConfigArgs(profile *Profile) []string {
 		addConfig("model_providers."+codexProfileProvider+".name", codexProfileProvider)
 		addConfig("model_providers."+codexProfileProvider+".base_url", baseURL)
 		addConfig("model_providers."+codexProfileProvider+".wire_api", "responses")
+		// Responses Lite needs the provider capability even when Codex search is enabled.
+		search := profile.SupportsStandaloneWebSearch
+		enabled := search == nil || *search
+		args = append(args, "-c", "model_providers."+codexProfileProvider+".supports_standalone_web_search="+strconv.FormatBool(enabled))
 		if profile.APIKey != "" {
 			addConfig("model_providers."+codexProfileProvider+".env_key", "OPENAI_API_KEY")
 		}

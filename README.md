@@ -160,7 +160,12 @@ profiles:
 | `model_reasoning_effort` | 推理强度（Codex 和 Antigravity CLI） |
 | `model_context_window` | Codex 模型上下文窗口 token 数（仅 Codex） |
 | `model_auto_compact_token_limit` | Codex 自动压缩上下文的 token 阈值（仅 Codex） |
+| `supports_standalone_web_search` | Codex 自定义服务默认支持独立网页搜索。服务不兼容时设为 `false`。 |
 | `env` | 额外的环境变量 |
+
+当 Codex profile 设置了 `api_key` 或 `base_url`，`cl` 默认向 Codex 声明服务支持独立搜索，已有配置无需修改。Codex 仍按自己的 `web_search` 设置选择缓存、实时搜索或禁用搜索。
+
+如果搜索时服务对 `/alpha/search` 返回 404，在对应 profile 下添加 `supports_standalone_web_search: false`。也可以临时运行 `cl codex-provider -c model_providers.cl.supports_standalone_web_search=false`。
 
 ### 环境变量映射
 

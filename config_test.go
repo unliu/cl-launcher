@@ -87,6 +87,46 @@ profiles:
 	}
 }
 
+func TestStandaloneWebSearchRoundTrip(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	if err := os.MkdirAll(ConfigDir(), 0700); err != nil {
+		t.Fatal(err)
+	}
+	const data = `profiles:
+  legacy:
+    cli: codex
+  enabled:
+    cli: codex
+    supports_standalone_web_search: true
+  disabled:
+    cli: codex
+    supports_standalone_web_search: false
+`
+	if err := os.WriteFile(ConfigPath(), []byte(data), 0600); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := LoadConfig()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := SaveConfig(cfg); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err = LoadConfig()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Profiles["legacy"].SupportsStandaloneWebSearch != nil {
+		t.Error("saving a legacy profile should leave the search setting unset")
+	}
+	for name, want := range map[string]bool{"enabled": true, "disabled": false} {
+		got := cfg.Profiles[name].SupportsStandaloneWebSearch
+		if got == nil || *got != want {
+			t.Errorf("%s: expected supports_standalone_web_search=%t", name, want)
+		}
+	}
+}
+
 func TestConfigFilePermissions(t *testing.T) {
 	dir := t.TempDir()
 	origHome := os.Getenv("HOME")

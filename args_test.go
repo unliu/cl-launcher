@@ -22,6 +22,7 @@ func TestBuildArgs_CodexConfigOverrides(t *testing.T) {
 		"-c", `model_providers.cl.name="cl"`,
 		"-c", `model_providers.cl.base_url="http://127.0.0.1:8317/v1"`,
 		"-c", `model_providers.cl.wire_api="responses"`,
+		"-c", `model_providers.cl.supports_standalone_web_search=true`,
 		"-c", `model_providers.cl.env_key="OPENAI_API_KEY"`,
 		"-c", `model="gpt-5.5"`,
 		"-c", `model_reasoning_effort="xhigh"`,
@@ -48,6 +49,7 @@ func TestBuildArgs_CodexAPIKeyUsesDefaultOpenAIBaseURL(t *testing.T) {
 		"-c", `model_providers.cl.name="cl"`,
 		"-c", `model_providers.cl.base_url="https://api.openai.com/v1"`,
 		"-c", `model_providers.cl.wire_api="responses"`,
+		"-c", `model_providers.cl.supports_standalone_web_search=true`,
 		"-c", `model_providers.cl.env_key="OPENAI_API_KEY"`,
 		"-c", `model="gpt-5.5"`,
 	}
@@ -69,10 +71,26 @@ func TestBuildArgs_CodexBaseURLWithoutAPIKeySkipsEnvKey(t *testing.T) {
 		"-c", `model_providers.cl.name="cl"`,
 		"-c", `model_providers.cl.base_url="http://127.0.0.1:8317/v1"`,
 		"-c", `model_providers.cl.wire_api="responses"`,
+		"-c", `model_providers.cl.supports_standalone_web_search=true`,
 	}
 
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("unexpected args:\n got: %#v\nwant: %#v", got, want)
+	}
+}
+
+func TestBuildArgs_CodexStandaloneSearchOverride(t *testing.T) {
+	const setting = "model_providers.cl.supports_standalone_web_search="
+	profile := &Profile{CLI: "codex", BaseURL: "https://example.com/v1", SupportsStandaloneWebSearch: new(false)}
+	pass := []string{"-c", setting + "true", "-c", `web_search="disabled"`}
+	got := BuildArgs(profile, pass)
+	want := []string{
+		"-c", setting + "false",
+		"-c", setting + "true",
+		"-c", `web_search="disabled"`,
+	}
+	if len(got) < len(want) || !reflect.DeepEqual(got[len(got)-len(want):], want) {
+		t.Fatalf("expected profile opt-out before command-line overrides, got %v", got)
 	}
 }
 

@@ -160,7 +160,12 @@ profiles:
 | `model_reasoning_effort` | Reasoning effort for Codex and Antigravity CLI |
 | `model_context_window` | Codex model context window in tokens (Codex only) |
 | `model_auto_compact_token_limit` | Codex automatic context compaction threshold in tokens (Codex only) |
+| `supports_standalone_web_search` | Codex custom providers default to standalone web search support. Set to `false` for incompatible providers. |
 | `env` | Extra environment variables |
+
+When a Codex profile sets `api_key` or `base_url`, `cl` tells Codex that the provider supports standalone search by default. Existing profiles need no changes. Codex still uses its own `web_search` setting to select cached or live results or disable search.
+
+If the provider returns 404 for `/alpha/search`, add `supports_standalone_web_search: false` to that profile. For a single run, use `cl codex-provider -c model_providers.cl.supports_standalone_web_search=false`.
 
 ### Environment Variable Mapping
 
